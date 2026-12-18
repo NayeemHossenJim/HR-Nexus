@@ -1,6 +1,6 @@
 import sys
 import streamlit as st
-from src.hr_nexus.config import GROQ_MODELS, GUARD_MODEL_DEFAULT, CHAT_MODEL_DEFAULT
+from hr_nexus.config import GROQ_MODELS, GUARD_MODEL_DEFAULT, CHAT_MODEL_DEFAULT
 
 
 def render_sidebar() -> tuple:

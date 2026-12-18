@@ -3,7 +3,7 @@ HR Policy Documents tab — browse the knowledge base.
 """
 
 import streamlit as st
-from .hr_docs import HR_DOCUMENTS
+from hr_nexus.hr_docs import HR_DOCUMENTS
 
 
 def render_docs_tab() -> None:

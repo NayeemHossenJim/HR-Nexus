@@ -1,5 +1,5 @@
 nemoguardrails
-fastembed
+fastembed>=0.2.0,<0.10.0
 
 langchain
 langchain-core

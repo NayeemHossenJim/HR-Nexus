@@ -5,8 +5,8 @@ Chat tab — example query panel, chat history, pipeline trace column.
 import traceback as tb
 import streamlit as st
 
-from src.guards import BLOCK_LABELS
-from src.pipeline import run_pipeline
+from hr_nexus.guards import BLOCK_LABELS
+from hr_nexus.pipeline import run_pipeline
 
 EXAMPLES = {
     "✅ Should answer — HR questions": [
@@ -73,7 +73,7 @@ def _render_trace(trace: dict) -> None:
         st.markdown("**① Input Rail — NeMo (LLM ①)**")
         st.caption(f"model: `{rail.get('model', '?')}`")
         if rail.get("error"):
-            st.warning(f"⚠️ Guard failed — treated as passed · {rail['ms']} ms")
+            st.error(f"Input safety check failed; request stopped · {rail['ms']} ms")
             with st.expander("NeMo error"):
                 st.code(rail["error"], language="python")
         elif rail.get("blocked"):
@@ -84,7 +84,7 @@ def _render_trace(trace: dict) -> None:
         else:
             st.success(f"✅ Passed · {rail['ms']} ms")
 
-    if not rail.get("blocked") and not rail.get("dialog"):
+    if not rail.get("blocked") and not rail.get("dialog") and not rail.get("error"):
         retrieval = trace.get("retrieval", {})
         with st.container(border=True):
             st.markdown("**② FAISS RAG Retrieval**")

@@ -10,10 +10,10 @@ import time
 import asyncio
 import traceback as tb
 from langchain_groq import ChatGroq
-from src.hr_nexus.rag import retrieve
+from hr_nexus.rag import retrieve
 from concurrent.futures import ThreadPoolExecutor
-from src.hr_nexus.guards import build_rails, parse_nemo_response
-from src.hr_nexus.config import HR_SYSTEM_PROMPT, SENSITIVE_OUTPUT_PATTERNS
+from hr_nexus.guards import build_rails, parse_nemo_response
+from hr_nexus.config import HR_SYSTEM_PROMPT, SENSITIVE_OUTPUT_PATTERNS
 
 
 _executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="nemo")
@@ -46,9 +46,23 @@ def run_pipeline(message: str, groq_key: str, guard_model: str, chat_model: str,
     try:
         raw = _executor.submit(_nemo_worker).result(timeout=60)
     except Exception:
-        raw        = f"Guard error"
         nemo_error = tb.format_exc()
     rail_ms = round((time.time() - t0) * 1000)
+
+    if nemo_error:
+        trace["rail"] = {
+            "blocked": False,
+            "reason": None,
+            "dialog": False,
+            "ms": rail_ms,
+            "model": guard_model,
+            "error": nemo_error,
+        }
+        trace["total_ms"] = round((time.time() - t_total) * 1000)
+        return (
+            "The input safety check failed. Verify your Groq API key and selected model, then try again.",
+            trace,
+        )
 
     text, is_blocked, block_reason, is_dialog, needs_rag = parse_nemo_response(raw)
 
@@ -58,7 +72,7 @@ def run_pipeline(message: str, groq_key: str, guard_model: str, chat_model: str,
         "dialog":  is_dialog,
         "ms":      rail_ms,
         "model":   guard_model,
-        "error":   nemo_error,
+        "error":   None,
     }
 
     if is_blocked or is_dialog:

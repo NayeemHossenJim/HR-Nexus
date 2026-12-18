@@ -6,7 +6,7 @@ Using FAISS (no telemetry dependencies) instead of ChromaDB.
 
 
 import streamlit as st
-from src.hr_nexus.hr_docs import HR_DOCUMENTS
+from hr_nexus.hr_docs import HR_DOCUMENTS
 from langchain_community.vectorstores import FAISS
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.embeddings.fastembed import FastEmbedEmbeddings
